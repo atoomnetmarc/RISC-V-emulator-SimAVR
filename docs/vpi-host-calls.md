@@ -19,7 +19,7 @@ The addresses are IO addresses as used by simavr's `avr_register_io_read()` and 
 | 0x3D | SPACE | W | 0 = guest RAM, 1 = host scratch buffer |
 | 0x3E | RX_LEN | R | number of bytes available in the receive buffer |
 | 0x3F | RX_DATA | R | reads one receive byte and decrements RX_LEN |
-| 0x39 | EXIT | W | exit status; stops simavr |
+| 0x39 | EXIT | W | exit status; stops simavr, except for 0xFF (undefined status) |
 | 0x62 | SNAPSHOT | R/W | 0 = no request, 1 = save state, 2 = load state; the firmware clears it |
 
 `SPACE` selects the target of `ADDR`/`DATA`. Guest RAM is 64 MiB at RISC-V address `0x80000000`; the offset is the RISC-V address minus `0x80000000`. The scratch buffer is 4096 bytes on the host and is used for bulk data that must not consume guest RAM.

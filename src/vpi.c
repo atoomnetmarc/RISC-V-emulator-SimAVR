@@ -299,7 +299,7 @@ static void vpi_write(struct avr_t *avr, avr_io_addr_t addr, uint8_t value, void
     }
     if (addr == vpi_addr_exit) {
         vpi->exit_status = value;
-        vpi->halted = 1;
+        vpi->halted = value != VPI_EXIT_UNDEFINED;
         if (verbose) {
             msgf("VPI: exit status 0x%02x\n", value);
         }
@@ -325,7 +325,7 @@ void vpi_init(avr_t *avr, vpi_t *vpi) {
     vpi->arg_index = 0;
     vpi->result_index = 0;
     vpi->status = VPI_STATUS_IDLE;
-    vpi->exit_status = 0xff;
+    vpi->exit_status = VPI_EXIT_UNDEFINED;
     vpi->halted = 0;
     vpi->snapshot_request = 0;
     vpi->snapshot_ready = 0;

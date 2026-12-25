@@ -27,6 +27,8 @@ SPDX-License-Identifier: Apache-2.0
 #define VPI_EXIT_PASS   0x00
 #define VPI_EXIT_FAIL   0x01
 #define VPI_EXIT_REBOOT 0x02
+// The firmware has no result yet; writing this does not stop the simulation.
+#define VPI_EXIT_UNDEFINED 0xFF
 
 #define VPI_STATUS_IDLE  0
 #define VPI_STATUS_DONE  1
