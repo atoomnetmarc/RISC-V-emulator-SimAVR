@@ -1,6 +1,11 @@
 # VPI host-call contract
 
-The AVR firmware runs the RISC-V device models. Those models call host hooks for disk I/O, console output, network output, entropy and time. Under simavr the hooks become synchronous VPI host calls: the AVR writes arguments and a call code to VPI IO registers, the host callback runs inside `avr_run()` and writes the result back. No threads and no polling are needed for a call.
+The AVR firmware runs the RISC-V device models. Those models need the host for disk I/O, console output, network output, entropy and time. Under simavr, the firmware asks the host through the VPI peripheral:
+
+1. The AVR writes the arguments and a call code to the VPI IO registers.
+2. The host runs the call inside `avr_run()` and writes the result back.
+
+A call is synchronous: it needs no threads and no polling.
 
 ## IO registers
 
@@ -55,7 +60,20 @@ Multi-byte values are little-endian.
 
 `TIME_SOURCE` returns the CLINT `mtime` in microseconds. `DISK_CAPACITY` returns the number of 512-byte sectors of the attached disk. The SYSCON device writes `EXIT` on guest poweroff and reboot: `0x00` for a successful poweroff, `0x01` for a failed poweroff and `0x02` for a reboot. The host treats only `0x00` as a passing exit.
 
-The host writes `SNAPSHOT` to request a state transfer. For a save, the firmware writes a magic word, the blob length and the packed state blob to the last 4 KiB of guest RAM at `0x83FFF000`, then writes call `STATE_SAVE`. The host reads the blob from its own RAM copy and writes the JSON and RAM snapshot files. For a load, the host writes the same area and sets `SNAPSHOT` to 2; the firmware applies the blob and clears the register. The DTB declares RAM up to `0x83FFF000`, so the area is outside the guest-visible range.
+## Snapshot transfer
+
+The host writes `SNAPSHOT` to request a state transfer. The state goes through the last 4 KiB of guest RAM, at `0x83FFF000`. The DTB does not declare this area as RAM, so the guest does not use it. The area holds a magic word, the length of the state blob and the packed state blob.
+
+To save:
+
+1. The host sets `SNAPSHOT` to 1.
+2. The firmware writes the state to the area and makes the call `STATE_SAVE`.
+3. The host reads the area from its own copy of the RAM and writes the JSON and RAM snapshot files.
+
+To load:
+
+1. The host writes the state to the area and sets `SNAPSHOT` to 2.
+2. The firmware applies the state and clears the register.
 
 ## Receive path
 
